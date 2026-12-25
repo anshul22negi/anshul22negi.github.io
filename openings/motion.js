@@ -1,7 +1,6 @@
 const wall = document.querySelector('main');
 const overlay = document.querySelector('#overlay');
 const tiles = [...document.querySelectorAll('.tile')];
-const skip = document.querySelector('#skip');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const dialog = document.querySelector('dialog');
 const palette = ['#b4a8ff','#d9fa73','#ffaba5'];
@@ -58,18 +57,18 @@ function drawProject(canvas,id) {
   if(w&&h)print(surface(canvas,w,h),id,0,0,w,h);
 }
 function stop() {
-  cancelAnimationFrame(frame);overlay.hidden=true;skip.hidden=true;document.querySelector('#replay').hidden=false;
+  cancelAnimationFrame(frame);
+  overlay.hidden=true;
 }
 function play() {
   stop();
-  if(reduced.matches || companyLogos.some(image => !image.complete || !image.naturalWidth))return;
+  if(location.hash || window.scrollY > 0 || reduced.matches || companyLogos.some(image => !image.complete || !image.naturalWidth))return;
   const box=wall.getBoundingClientRect(), w=box.width;
   const thumbs=companyLogos.map(image=>image.parentElement.getBoundingClientRect());
   const h=Math.ceil(thumbs[2].bottom-box.top+40);
   overlay.hidden=false;overlay.style.height=h+'px';
   const c=surface(overlay,w,h);
   const cx=w*.5,cy=Math.min(h*.45,innerHeight*.4);
-  skip.hidden=false;document.querySelector('#replay').hidden=true;
   const start=performance.now();
   function draw(now){
     const t=unit((now-start)/1850);
@@ -88,8 +87,6 @@ function play() {
   }
   draw(start);
 }
-document.querySelector('#replay').onclick=()=>{window.scrollTo({top:0,behavior:'instant'});play();};
-skip.onclick=stop;
 reduced.addEventListener('change',stop);
 const repositoryDates = new Map();
 async function showMetadata(url) {
@@ -121,8 +118,14 @@ tiles.forEach((tile,id)=>tile.onclick=event=>{
 document.querySelector('#close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}};
 function resize(){
-  const playing=!overlay.hidden;tiles.forEach((tile,id)=>drawProject(tile.querySelector('canvas'),id));if(dialog.open)drawProject(dialog.querySelector('canvas'),Number(dialog.dataset.active));if(playing)play();}
+  stop();
+  tiles.forEach((tile,id)=>drawProject(tile.querySelector('canvas'),id));
+  if(dialog.open)drawProject(dialog.querySelector('canvas'),Number(dialog.dataset.active));
+}
 addEventListener('resize',resize);
-document.querySelector('nav').addEventListener('click',event=>{if(event.target.closest('a'))stop();});
+// Reveal the page immediately when a visitor starts interacting.
+for(const event of ['pointerdown','keydown','scroll']){
+  window.addEventListener(event,stop,{once:true,passive:true});
+}
 resize();
 Promise.allSettled(companyLogos.map(image => image.decode())).then(play);
