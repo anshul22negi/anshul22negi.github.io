@@ -26,12 +26,25 @@ function print(c,id,x,y,w,h) {
       c.beginPath(); c.moveTo(-80,0); c.bezierCurveTo(-12,-93+i*11,62,-43+i*6,80,0); c.stroke();
     }
   }else if(id===1){
-    const branch=(x,y,length,angle,depth)=>{
-      const endX=x+length*Math.sin(angle), endY=y-length*Math.cos(angle);
-      c.beginPath();c.moveTo(x,y);c.lineTo(endX,endY);c.stroke();
-      if(depth>0){branch(endX,endY,length*.72,angle-.44,depth-1);branch(endX,endY,length*.72,angle+.44,depth-1);}
-    };
-    for(const x of [85,160,235])branch(x,150,x===160?47:32,0,4);
+    // Keep the face in proportion in both the thumbnail and the dialog.
+    c.translate(160,87);
+    c.scale(Math.min(1.45,320*h/(174*w)),1);
+    c.lineWidth=2.5;
+    for(const x of [-1,1])for(const y of [-1,1]){
+      c.beginPath();c.moveTo(x*47,y*70);c.lineTo(x*74,y*70);c.lineTo(x*74,y*43);c.stroke();
+    }
+    const points=[[0,-58],[31,-49],[45,-24],[41,12],[29,38],[0,58],[0,-24],[0,12],[23,-13],[14,29],[0,32]];
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);
+      for(const [i,j] of [[0,1],[1,2],[2,3],[3,4],[4,5],[0,6],[1,6],[2,6],[1,8],[2,8],[3,8],[6,8],[7,8],[3,7],[3,9],[4,9],[5,9],[7,9],[9,10]]){
+        c.lineWidth=j===i+1?2:1;
+        c.beginPath();c.moveTo(...points[i]);c.lineTo(...points[j]);c.stroke();
+      }
+      for(const i of [8,7,9]){
+        c.beginPath();c.arc(...points[i],i===8?4:2.5,0,Math.PI*2);c.fill();
+      }
+      c.restore();
+    }
   }else{
     c.font='500 14px monospace'; c.textAlign='center';
     for(let row=0;row<4;row++)for(let col=0;col<4;col++){

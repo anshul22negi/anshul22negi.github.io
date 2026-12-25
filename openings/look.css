@@ -75,3 +75,9 @@ nav a[aria-current="page"]{color:var(--acid);text-decoration:underline;text-unde
   .writing-page .hero{grid-template-columns:1fr;align-content:center;gap:32px}
   .writing-page svg{width:min(72%,280px)}
 }
+@media(max-width:440px){
+  #wall .hero .outbound{justify-content:space-between;column-gap:8px}
+}
+@media(max-width:369px){
+  #wall .hero .outbound{display:grid;grid-template-columns:repeat(2,max-content);justify-content:start;column-gap:24px}
+}
